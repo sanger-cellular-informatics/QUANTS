@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+* Replace the CRAM conversion's `samtools bam2fq` call with `samtools fastq`, collating paired-end CRAMs before conversion; select single- or paired-end output per sample metadata.
 * Update nf-test coverage and documentation for Nextflow `>=25.10.4` across supported container runtimes.
 * Updated the module which retrieves files from iRODS to follow nf-core standards, and to retrieve multiple files relating to a sample
 

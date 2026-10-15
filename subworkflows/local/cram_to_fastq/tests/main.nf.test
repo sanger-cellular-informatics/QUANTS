@@ -1,0 +1,51 @@
+nextflow_workflow {
+    name "Test Workflow CRAM_TO_FASTQ"
+    script "../../cram_to_fastq.nf"
+    workflow "CRAM_TO_FASTQ"
+    config "./nextflow.config"
+
+    tag "subworkflows"
+    tag "subworkflows/cram_to_fastq"
+
+    test("single-end and paired-end input modes are emitted") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of(
+                    [ [ id: 'single', single_end: true ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam', checkIfExists: true) ],
+                    [ [ id: 'paired', single_end: false ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true) ]
+                )
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 2
+            def outputs = workflow.out.reads.collectEntries { tuple ->
+                def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
+                [(tuple[0].id): files.collect { path(it).getFileName().toString() }.sort()]
+            }
+            assert outputs.single == ['single_1.fastq.gz']
+            assert outputs.paired == ['paired_1.fastq.gz', 'paired_2.fastq.gz']
+            assert workflow.out.versions.size() == 2
+        }
+    }
+
+    test("subworkflow stub supports both read layouts") {
+        options "-stub"
+        when {
+            workflow {
+                """
+                input[0] = Channel.of(
+                    [ [ id: 'single', single_end: true ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam', checkIfExists: true) ],
+                    [ [ id: 'paired', single_end: false ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true) ]
+                )
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 2
+        }
+    }
+}

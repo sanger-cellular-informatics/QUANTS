@@ -1,0 +1,77 @@
+nextflow_process {
+    name "Test Process SAMTOOLS_FASTQ"
+    script "../main.nf"
+    process "SAMTOOLS_FASTQ"
+    config "./nextflow.config"
+
+    tag "modules"
+    tag "modules_local"
+    tag "samtools"
+    tag "samtools/fastq"
+
+    test("paired-end reads are collated and split into R1 and R2") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'paired', single_end: false ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def output = process.out.reads[0][1]
+            def reads = output instanceof List ? output : [output]
+            assert reads.size() == 2
+            assert reads.collect { path(it).getFileName().toString() }.sort() == ['paired_1.fastq.gz', 'paired_2.fastq.gz']
+            reads.each { assert path(it).toFile().length() > 0 }
+            assert process.out.versions
+        }
+    }
+
+    test("single-end reads produce one FASTQ") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'single', single_end: true ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam', checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assert process.success
+            def output = process.out.reads[0][1]
+            def reads = output instanceof List ? output : [output]
+            assert reads.size() == 1
+            assert path(reads[0]).getFileName().toString() == 'single_1.fastq.gz'
+            assert path(reads[0]).toFile().length() > 0
+            assert process.out.versions
+        }
+    }
+
+    test("paired-end stub emits R1 and R2 only as reads") {
+        options "-stub"
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id: 'paired', single_end: false ],
+                    file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                ]
+                """
+            }
+        }
+        then {
+            assert process.success
+            def output = process.out.reads[0][1]
+            def reads = output instanceof List ? output : [output]
+            assert reads.collect { path(it).getFileName().toString() }.sort() == ['paired_1.fastq.gz', 'paired_2.fastq.gz']
+        }
+    }
+}
