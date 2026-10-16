@@ -2,12 +2,10 @@ nextflow_workflow {
     name "Test Workflow CRAM_TO_FASTQ"
     script "../../cram_to_fastq.nf"
     workflow "CRAM_TO_FASTQ"
-    config "./nextflow.config"
-
     tag "subworkflows"
     tag "subworkflows/cram_to_fastq"
 
-    test("single-end and paired-end input modes are emitted") {
+    test("single-end and paired-end samples use the appropriate nf-core modules") {
         when {
             workflow {
                 """
@@ -25,9 +23,14 @@ nextflow_workflow {
                 def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
                 [(tuple[0].id): files.collect { path(it).getFileName().toString() }.sort()]
             }
-            assert outputs.single == ['single_1.fastq.gz']
-            assert outputs.paired == ['paired_1.fastq.gz', 'paired_2.fastq.gz']
-            assert workflow.out.versions.size() == 2
+            assert outputs.single == ['single.merged.fastq.gz']
+            assert outputs.paired == ['paired_1.fq.gz', 'paired_2.fq.gz']
+            workflow.out.reads.each { tuple ->
+                def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
+                files.each { assert path(it).linesGzip.size() > 0 }
+            }
+            assert workflow.out.versions.size() == 1
+            assert path(workflow.out.versions[0]).text.contains('samtools: 1.24')
         }
     }
 
@@ -46,6 +49,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assert workflow.out.reads.size() == 2
+            assert workflow.out.versions.size() == 1
         }
     }
 }
