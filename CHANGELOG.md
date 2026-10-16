@@ -8,8 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 * Replace the CRAM conversion's `samtools bam2fq` call with nf-core samtools modules; collate paired-end inputs and route single-end reads into QUANTS's expected single-read channel.
-* Update nf-test coverage and documentation for Nextflow `>=25.10.4` across supported container runtimes.
-* Updated the module which retrieves files from iRODS to follow nf-core standards, and to retrieve multiple files relating to a sample
 
 ## 1.0.0.0 - [January 2022]
 
@@ -98,3 +96,19 @@ Initial release of QUANTS, created with the [nf-core](https://nf-co.re/) templat
 * CPU, memory, and time set per process
 * Updated html report produced when pipeline run
 * Overview QUANTS diagrams updated
+
+## 5.0.0 - [15th October 2026]
+
+### Added
+
+* Infer library orientation within QUANTS from experimental primers, FASTQ reads, and library metadata.
+* Support the `expt_forward_primer` and `expt_reverse_primer` samplesheet fields.
+* End-to-end coverage for inferred library orientations.
+* An iRODS file retrieval module that follows nf-core standards and supports multiple files per sample (not yet used by the pipeline).
+
+### Changed
+
+* Require Nextflow `>=25.10.4` and update nf-test coverage and documentation for supported container runtimes.
+* Use experimental primer fields in input validation, metadata, and end-to-end test manifests.
+* Allow extra, unused samplesheet columns without failing validation.
+* Overview QUANTS diagrams updated.
