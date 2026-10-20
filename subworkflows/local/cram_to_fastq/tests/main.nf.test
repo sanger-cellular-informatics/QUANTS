@@ -1,11 +1,11 @@
 nextflow_workflow {
     name "Test Workflow CRAM_TO_FASTQ"
-    script "../../cram_to_fastq.nf"
+    script "../main.nf"
     workflow "CRAM_TO_FASTQ"
     tag "subworkflows"
     tag "subworkflows/cram_to_fastq"
 
-    test("single-end and paired-end CRAMs are converted without grouping or merging") {
+    test("single-end and paired-end CRAMs emit one expected read set per sample") {
         when {
             workflow {
                 """
@@ -18,17 +18,25 @@ nextflow_workflow {
         }
         then {
             assert workflow.success
-            assert workflow.out.reads.size() >= 2
-            def outputs = workflow.out.reads.groupBy { it[0].id }.collectEntries { id, tuples ->
-                def files = tuples.collectMany { tuple -> tuple[1] instanceof List ? tuple[1] : [tuple[1]] }
-                [(id): files.collect { path(it).getFileName().toString() }.sort()]
+            assert workflow.out.reads.size() == 2
+            def outputs = workflow.out.reads.collectEntries { tuple ->
+                def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
+                [(tuple[0].id): files.collect { path(it).getFileName().toString() }.sort()]
             }
-            assert outputs.single.any { it.startsWith('single_') && it.endsWith('.fq.gz') }
-            assert outputs.paired.containsAll(['paired_1.fq.gz', 'paired_2.fq.gz'])
+            assert outputs.single == ['single_other.fq.gz']
+            assert outputs.paired == ['paired_1.fq.gz', 'paired_2.fq.gz']
             workflow.out.reads.each { tuple ->
                 def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
-                files.each { assert path(it).exists() }
+                files.each { assert path(it).linesGzip.size() > 0 }
             }
+            assert workflow.out.singletons.size() == 2
+            assert workflow.out.singleton_counts.size() == 2
+            workflow.out.singleton_counts.each { tuple ->
+                def counts = path(tuple[1]).text.readLines()
+                assert counts[0] == 'sample\tsingleton_reads'
+                assert counts[1].split('\t')[1].isInteger()
+            }
+            assert workflow.out.other.size() == 1
             assert workflow.out.versions.size() == 1
             assert path(workflow.out.versions[0]).text.contains('samtools: 1.24')
         }
@@ -49,6 +57,7 @@ nextflow_workflow {
         then {
             assert workflow.success
             assert workflow.out.reads.size() >= 2
+            assert workflow.out.singleton_counts.size() == 2
             assert workflow.out.versions.size() == 1
         }
     }

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: cram_to_fastq
+description: Convert single-end or paired-end CRAM files to FASTQ files.
+keywords:
+  - cram
+  - samtools
+  - fastq
+components:
+  - samtools/collatefastq
+input:
+  - crams:
+      description: |
+        Structure: [ meta, cram ]
+        meta must contain id and single_end fields; single_end is true for single-end data
+        and false for paired-end data.
+output:
+  - reads:
+      description: |
+        Structure: [ meta, fastq_file(s) ]
+        Expected FASTQ output for each sample, preserving input metadata. Single-end
+        samples use category 0 ('other'); paired-end samples use the paired R1/R2 files.
+  - singletons:
+      description: Reads without a matching mate, emitted separately for inspection.
+  - singleton_counts:
+      description: Per-input TSV with the number of singleton reads; a warning is logged for non-zero counts.
+  - other:
+      description: Paired-end reads classified by samtools as category 0, emitted separately.
+  - unexpected_single_end:
+      description: Single-end records routed to R1, emitted separately for inspection.
+  - versions:
+      description: A YAML file containing the samtools version used.
+authors:
+  - "@ds39"
+maintainers:
+  - "@ds39"
