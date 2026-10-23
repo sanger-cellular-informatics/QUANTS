@@ -42,8 +42,8 @@ process VALIDATE_PAIRED_FASTQ {
     """
 }
 
-process COUNT_FASTQ_SINGLETONS {
-    tag "${meta.id}"
+process COUNT_FASTQ_CATEGORIES {
+    tag "${meta.id}:${category}"
     label 'process_low'
 
     container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
@@ -51,23 +51,23 @@ process COUNT_FASTQ_SINGLETONS {
         : 'community.wave.seqera.io/library/htslib_samtools_xz:1595ae0727655963'}"
 
     input:
-    tuple val(meta), path(singleton_fastq)
+    tuple val(meta), val(category), path(fastq)
 
     output:
-    tuple val(meta), path('singleton_count.tsv'), emit: counts
+    tuple val(meta), val(category), path('fastq_category_count.tsv'), emit: counts
 
     script:
     """
-    singleton_count=\$(bgzip -cd ${singleton_fastq} | awk 'END { print NR / 4 }')
-    printf 'sample\\tsingleton_reads\\n%s\\t%s\\n' '${meta.id}' "\$singleton_count" > singleton_count.tsv
-    if [ "\$singleton_count" -gt 0 ]; then
-        echo "WARNING: ${meta.id} has \$singleton_count read(s) without a mate; see singleton_count.tsv" >&2
+    read_count=\$(bgzip -cd ${fastq} | awk 'END { print NR / 4 }')
+    printf 'sample\\tcategory\\treads\\n%s\\t%s\\t%s\\n' '${meta.id}' '${category}' "\$read_count" > fastq_category_count.tsv
+    if [ "\$read_count" -gt 0 ]; then
+        echo "WARNING: ${meta.id} has \$read_count read(s) in samtools ${category} output; see fastq_category_count.tsv" >&2
     fi
     """
 
     stub:
     """
-    printf 'sample\\tsingleton_reads\\n%s\\t0\\n' '${meta.id}' > singleton_count.tsv
+    printf 'sample\\tcategory\\treads\\n%s\\t%s\\t0\\n' '${meta.id}' '${category}' > fastq_category_count.tsv
     """
 }
 
@@ -94,17 +94,27 @@ workflow CRAM_TO_FASTQ {
 
         // Keep non-primary categories available separately rather than mixing or dropping them.
         def singleton_reads = SAMTOOLS_COLLATEFASTQ.out.fastq_singleton
-        COUNT_FASTQ_SINGLETONS(singleton_reads)
         def paired_end_other = SAMTOOLS_COLLATEFASTQ.out.fastq_other
             .filter { meta, reads -> !meta.single_end }
+        def fastq_categories = singleton_reads
+            .map { meta, reads -> tuple(meta, 'singleton', reads) }
+            .mix(paired_end_other.map { meta, reads -> tuple(meta, 'other', reads) })
+        COUNT_FASTQ_CATEGORIES(fastq_categories)
         def se_flagged_reads = SAMTOOLS_COLLATEFASTQ.out.fastq
             .filter { meta, reads -> meta.single_end }
+        def singleton_count_reports = COUNT_FASTQ_CATEGORIES.out.counts
+            .filter { meta, category, count_file -> category == 'singleton' }
+            .map { meta, category, count_file -> tuple(meta, count_file) }
+        def other_count_reports = COUNT_FASTQ_CATEGORIES.out.counts
+            .filter { meta, category, count_file -> category == 'other' }
+            .map { meta, category, count_file -> tuple(meta, count_file) }
 
     emit:
         reads                  = converted_reads
         singletons             = singleton_reads
-        singleton_counts      = COUNT_FASTQ_SINGLETONS.out.counts
+        singleton_counts      = singleton_count_reports
         other                  = paired_end_other
+        other_counts           = other_count_reports
         unexpected_single_end  = se_flagged_reads
         versions               = samtools_versions
 }

@@ -23,9 +23,11 @@ output:
   - singletons:
       description: Reads without a matching mate, emitted separately for inspection.
   - singleton_counts:
-      description: Per-input TSV with the number of singleton reads; a warning is logged for non-zero counts.
+      description: Per-input TSV with singleton read counts; a warning is logged for non-zero counts.
   - other:
       description: Paired-end reads classified by samtools as category 0, emitted separately.
+  - other_counts:
+      description: Per-input TSV with paired-end category-0 read counts; a warning is logged for non-zero counts.
   - unexpected_single_end:
       description: Single-end records routed to R1, emitted separately for inspection.
   - versions:
