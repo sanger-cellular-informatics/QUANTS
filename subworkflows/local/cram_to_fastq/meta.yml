@@ -18,7 +18,8 @@ output:
       description: |
         Structure: [ meta, fastq_file(s) ]
         Expected FASTQ output for each sample, preserving input metadata. Single-end
-        samples use category 0 ('other'); paired-end samples use the paired R1/R2 files.
+        samples use category 0 ('other'); paired-end samples use paired R1/R2 files.
+        Paired-end conversion fails here if either file is empty or the R1/R2 read counts differ.
   - singletons:
       description: Reads without a matching mate, emitted separately for inspection.
   - singleton_counts:

@@ -2,6 +2,46 @@
 
 include { SAMTOOLS_COLLATEFASTQ } from '../../../modules/nf-core/samtools/collatefastq/main'
 
+process VALIDATE_PAIRED_FASTQ {
+    tag "${meta.id}"
+    label 'process_low'
+
+    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
+        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/31/315d2445cd42b0f5512fa37965a9c59bc93ae8614b7d105150caece6c61e2e71/data'
+        : 'community.wave.seqera.io/library/htslib_samtools_xz:1595ae0727655963'}"
+
+    input:
+    tuple val(meta), path(reads)
+
+    output:
+    tuple val(meta), path(reads), emit: reads
+
+    script:
+    """
+    if [ ${reads.size()} -ne 2 ]; then
+        echo "ERROR: ${meta.id} is paired-end but did not produce both R1 and R2 FASTQ files" >&2
+        exit 1
+    fi
+
+    r1_count=\$(bgzip -cd ${reads[0]} | awk 'END { print NR / 4 }')
+    r2_count=\$(bgzip -cd ${reads[1]} | awk 'END { print NR / 4 }')
+
+    if [ "\$r1_count" -eq 0 ] || [ "\$r2_count" -eq 0 ]; then
+        echo "ERROR: ${meta.id} is paired-end but has no usable paired reads (R1: \$r1_count, R2: \$r2_count)" >&2
+        exit 1
+    fi
+    if [ "\$r1_count" -ne "\$r2_count" ]; then
+        echo "ERROR: ${meta.id} has unequal paired FASTQ read counts (R1: \$r1_count, R2: \$r2_count)" >&2
+        exit 1
+    fi
+    """
+
+    stub:
+    """
+    true
+    """
+}
+
 process COUNT_FASTQ_SINGLETONS {
     tag "${meta.id}"
     label 'process_low'
@@ -45,8 +85,12 @@ workflow CRAM_TO_FASTQ {
             .collectFile(name: 'versions.yml')
 
         // Emit only the expected read layout on `reads`: category 0 for SE, paired R1/R2 for PE.
-        def converted_reads = SAMTOOLS_COLLATEFASTQ.out.fastq_other.filter { meta, reads -> meta.single_end }
-            .mix(SAMTOOLS_COLLATEFASTQ.out.fastq.filter { meta, reads -> !meta.single_end })
+        def paired_fastqs = SAMTOOLS_COLLATEFASTQ.out.fastq
+            .filter { meta, reads -> !meta.single_end }
+        VALIDATE_PAIRED_FASTQ(paired_fastqs)
+        def converted_reads = SAMTOOLS_COLLATEFASTQ.out.fastq_other
+            .filter { meta, reads -> meta.single_end }
+            .mix(VALIDATE_PAIRED_FASTQ.out.reads)
 
         // Keep non-primary categories available separately rather than mixing or dropping them.
         def singleton_reads = SAMTOOLS_COLLATEFASTQ.out.fastq_singleton

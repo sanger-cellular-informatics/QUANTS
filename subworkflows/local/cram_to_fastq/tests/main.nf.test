@@ -61,4 +61,20 @@ nextflow_workflow {
             assert workflow.out.versions.size() == 1
         }
     }
+
+    test("paired-end input with no complete pairs fails during conversion validation") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of(
+                    [ [ id: 'all_r1', single_end: false ], file("${projectDir}/subworkflows/local/cram_to_fastq/tests/sample-data/paired_all_r1.sam", checkIfExists: true) ]
+                )
+                """
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains('no usable paired reads')
+        }
+    }
 }
