@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* Replace the CRAM conversion's `samtools bam2fq` call with nf-core samtools modules; collate paired-end inputs and route single-end reads into QUANTS's expected single-read channel.
+* Replace the CRAM conversion's `samtools bam2fq` call with the nf-core `samtools/collatefastq` module; use its `other` FASTQ output for single-end samples and its paired R1/R2 outputs for paired-end samples.
 * Samplesheet can now be supplied as TSV as well as CSV
 * Samplesheet checker now errors if rows for the same sample have inconsistent metadata
 

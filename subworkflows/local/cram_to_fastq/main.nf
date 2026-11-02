@@ -22,7 +22,7 @@ process VALIDATE_PAIRED_FASTQ {
     r2_count=\$(bgzip -cd ${reads[1]} | awk 'END { print NR / 4 }')
 
     if [ "\$r1_count" -eq 0 ] || [ "\$r2_count" -eq 0 ]; then
-        echo "ERROR: ${meta.id} is paired-end but has no usable paired reads (R1: \$r1_count, R2: \$r2_count)" >&2
+        echo "ERROR: ${meta.id} is paired-end but has no paired reads (R1: \$r1_count, R2: \$r2_count)" >&2
         exit 1
     fi
     """
@@ -52,7 +52,7 @@ process VALIDATE_SINGLE_END_FASTQ {
     read_count=\$(bgzip -cd ${fastq} | awk 'END { print NR / 4 }')
 
     if [ "\$read_count" -eq 0 ]; then
-        echo "ERROR: ${meta.id} is single-end but has no usable reads in the expected 'other' FASTQ" >&2
+        echo "ERROR: ${meta.id} is single-end but has no reads in the 'other' FASTQ file" >&2
         exit 1
     fi
     """
@@ -81,6 +81,7 @@ workflow CRAM_TO_FASTQ {
         def single_fastqs = SAMTOOLS_COLLATEFASTQ.out.fastq_other
             .filter { meta, _reads -> meta.single_end }
         VALIDATE_SINGLE_END_FASTQ(single_fastqs)
+
         def ch_expected_reads = VALIDATE_SINGLE_END_FASTQ.out.reads
             .mix(VALIDATE_PAIRED_FASTQ.out.reads)
 

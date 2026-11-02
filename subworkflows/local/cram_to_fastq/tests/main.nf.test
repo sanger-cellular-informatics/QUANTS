@@ -12,7 +12,7 @@ nextflow_workflow {
                 input[0] = Channel.of(
                     [ [ id: 'single', single_end: true ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam', checkIfExists: true) ],
                     [ [ id: 'paired', single_end: false ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true) ],
-                    [ [ id: 'paired_with_singleton', single_end: false ], file("${projectDir}/subworkflows/local/cram_to_fastq/tests/sample-data/paired_with_singleton.sam", checkIfExists: true) ]
+                    [ [ id: 'paired_with_singleton', single_end: false ], file("${projectDir}/tests/sample-data/cram_to_fastq_paired_with_singleton.sam", checkIfExists: true) ]
                 )
                 """
             }
@@ -57,14 +57,14 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = Channel.of(
-                    [ [ id: 'all_r1', single_end: false ], file("${projectDir}/subworkflows/local/cram_to_fastq/tests/sample-data/paired_all_r1.sam", checkIfExists: true) ]
+                    [ [ id: 'all_r1', single_end: false ], file("${projectDir}/tests/sample-data/cram_to_fastq_paired_all_r1.sam", checkIfExists: true) ]
                 )
                 """
             }
         }
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains('no usable paired reads')
+            assert workflow.stdout.join('\n').contains('no paired reads')
         }
     }
 
@@ -73,14 +73,14 @@ nextflow_workflow {
             workflow {
                 """
                 input[0] = Channel.of(
-                    [ [ id: 'single_no_other', single_end: true ], file("${projectDir}/subworkflows/local/cram_to_fastq/tests/sample-data/single_end_no_other.sam", checkIfExists: true) ]
+                    [ [ id: 'single_no_other', single_end: true ], file("${projectDir}/tests/sample-data/cram_to_fastq_single_end_no_other.sam", checkIfExists: true) ]
                 )
                 """
             }
         }
         then {
             assert workflow.failed
-            assert workflow.stdout.join('\n').contains("no usable reads in the expected 'other' FASTQ")
+            assert workflow.stdout.join('\n').contains("no reads in the 'other' FASTQ file")
         }
     }
 }

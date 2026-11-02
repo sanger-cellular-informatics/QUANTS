@@ -3,6 +3,7 @@ name: cram_to_fastq
 description: Convert single-end or paired-end CRAM files to FASTQ files.
 keywords:
   - cram
+  - collate
   - samtools
   - fastq
 components:
@@ -11,8 +12,12 @@ input:
   - crams:
       description: |
         Structure: [ meta, cram ]
-        meta must contain id and single_end fields; single_end is true for single-end data
-        and false for paired-end data.
+          meta:
+            Groovy map containing sample information
+            Required fields:
+              id: Unique sample identifier, used to name the output FASTQ files
+              single_end: Boolean indicating whether the sample is single-end (true) or paired-end (false)
+          cram: Input CRAM file to convert to FASTQ.
 output:
   - reads:
       description: |
