@@ -2,4 +2,4 @@
 @SQ	SN:chr1	LN:1000
 paired_fragment	77	*	0	0	*	*	0	0	ACGT	IIII
 paired_fragment	141	*	0	0	*	*	0	0	TGCA	IIII
-category_zero	4	*	0	0	*	*	0	0	NNNN	IIII
+orphan_r1	77	*	0	0	*	*	0	0	GGGG	IIII

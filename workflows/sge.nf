@@ -250,7 +250,6 @@ workflow SGE {
         //
         CRAM_TO_FASTQ(INPUT_CHECK.out.seq_data)
         ch_raw_reads = CRAM_TO_FASTQ.out.reads
-        ch_software_versions = ch_software_versions.mix(CRAM_TO_FASTQ.out.versions)
     } else {
         ch_raw_reads = INPUT_CHECK.out.seq_data
     }

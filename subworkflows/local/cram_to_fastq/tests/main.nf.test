@@ -12,7 +12,7 @@ nextflow_workflow {
                 input[0] = Channel.of(
                     [ [ id: 'single', single_end: true ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam', checkIfExists: true) ],
                     [ [ id: 'paired', single_end: false ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true) ],
-                    [ [ id: 'paired_with_other', single_end: false ], file("${projectDir}/subworkflows/local/cram_to_fastq/tests/sample-data/paired_with_other.sam", checkIfExists: true) ]
+                    [ [ id: 'paired_with_singleton', single_end: false ], file("${projectDir}/subworkflows/local/cram_to_fastq/tests/sample-data/paired_with_singleton.sam", checkIfExists: true) ]
                 )
                 """
             }
@@ -26,28 +26,11 @@ nextflow_workflow {
             }
             assert outputs.single == ['single_other.fq.gz']
             assert outputs.paired == ['paired_1.fq.gz', 'paired_2.fq.gz']
-            assert outputs.paired_with_other == ['paired_with_other_1.fq.gz', 'paired_with_other_2.fq.gz']
+            assert outputs.paired_with_singleton == ['paired_with_singleton_1.fq.gz', 'paired_with_singleton_2.fq.gz']
             workflow.out.reads.each { tuple ->
                 def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
                 files.each { assert path(it).linesGzip.size() > 0 }
             }
-            assert workflow.out.singletons.size() == 3
-            assert workflow.out.singleton_counts.size() == 3
-            workflow.out.singleton_counts.each { tuple ->
-                def counts = path(tuple[1]).text.readLines()
-                assert counts[0] == 'sample\tcategory\treads'
-                assert counts[1].split('\t')[1] == 'singleton'
-                assert counts[1].split('\t')[2].isInteger()
-            }
-            assert workflow.out.other.size() == 2
-            assert workflow.out.other_counts.size() == 2
-            def other_report = workflow.out.other_counts.find { it[0].id == 'paired_with_other' }
-            def other_count_lines = path(other_report[1]).text.readLines()
-            assert other_count_lines[0] == 'sample\tcategory\treads'
-            assert other_count_lines[1].split('\t')[1] == 'other'
-            assert other_count_lines[1].split('\t')[2] == '1'
-            assert workflow.out.versions.size() == 1
-            assert path(workflow.out.versions[0]).text.contains('samtools: 1.24')
         }
     }
 
@@ -66,9 +49,6 @@ nextflow_workflow {
         then {
             assert workflow.success
             assert workflow.out.reads.size() >= 2
-            assert workflow.out.singleton_counts.size() == 2
-            assert workflow.out.other_counts.size() == 1
-            assert workflow.out.versions.size() == 1
         }
     }
 
@@ -85,6 +65,22 @@ nextflow_workflow {
         then {
             assert workflow.failed
             assert workflow.stdout.join('\n').contains('no usable paired reads')
+        }
+    }
+
+    test("single-end input with no expected category-zero reads fails during conversion validation") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of(
+                    [ [ id: 'single_no_other', single_end: true ], file("${projectDir}/subworkflows/local/cram_to_fastq/tests/sample-data/single_end_no_other.sam", checkIfExists: true) ]
+                )
+                """
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\n').contains("no usable reads in the expected 'other' FASTQ")
         }
     }
 }

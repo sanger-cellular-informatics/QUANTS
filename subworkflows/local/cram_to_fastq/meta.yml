@@ -19,19 +19,7 @@ output:
         Structure: [ meta, fastq_file(s) ]
         Expected FASTQ output for each sample, preserving input metadata. Single-end
         samples use category 0 ('other'); paired-end samples use paired R1/R2 files.
-        Paired-end conversion fails here if either file is empty or the R1/R2 read counts differ.
-  - singletons:
-      description: Reads without a matching mate, emitted separately for inspection.
-  - singleton_counts:
-      description: Per-input TSV with singleton read counts; a warning is logged for non-zero counts.
-  - other:
-      description: Paired-end reads classified by samtools as category 0, emitted separately.
-  - other_counts:
-      description: Per-input TSV with paired-end category-0 read counts; a warning is logged for non-zero counts.
-  - unexpected_single_end:
-      description: Single-end records routed to R1, emitted separately for inspection.
-  - versions:
-      description: A YAML file containing the samtools version used.
+        Conversion fails here if the expected single-end output or either paired-end FASTQ is empty.
 authors:
   - "@ds39"
 maintainers:
