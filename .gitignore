@@ -15,8 +15,6 @@ sample_manifest*
 tests/sample-data/*
 tests/ref/*
 !**/.gitkeep
-# Keep small synthetic CRAM-to-FASTQ test fixtures under version control.
-!tests/sample-data/cram_to_fastq_*.sam
 .nf-test/
 
 # Python cache
