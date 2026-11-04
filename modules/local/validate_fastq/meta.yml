@@ -1,0 +1,34 @@
+name: validate_fastq
+description: Validate that expected single-end or paired-end FASTQ outputs contain reads.
+keywords:
+  - fastq
+  - validation
+tools:
+  - htslib:
+      description: Utilities for high-throughput sequencing data
+      homepage: https://www.htslib.org/
+      documentation: https://www.htslib.org/doc/
+
+input:
+  - meta:
+      type: map
+      description: Sample metadata map
+  - reads:
+      type: file
+      description: Pair of gzipped FASTQ files for paired-end validation
+      pattern: "*.fq.gz"
+  - fastq:
+      type: file
+      description: Gzipped FASTQ file for single-end validation
+      pattern: "*.fq.gz"
+
+output:
+  - reads:
+      type: file
+      description: Input FASTQ file or files, passed through after validation
+      pattern: "*.fq.gz"
+
+authors:
+  - "@ds39"
+maintainers:
+  - "@ds39"

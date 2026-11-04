@@ -8,6 +8,7 @@ keywords:
   - fastq
 components:
   - samtools/collatefastq
+  - validate_fastq
 input:
   - crams:
       description: |
@@ -17,7 +18,7 @@ input:
             Required fields:
               id: Unique sample identifier, used to name the output FASTQ files
               single_end: Boolean indicating whether the sample is single-end (true) or paired-end (false)
-          cram: Input CRAM file to convert to FASTQ.
+          cram: Input CRAM file to convert to FASTQ, using the read layout indicated by `meta.single_end`.
 output:
   - reads:
       description: |

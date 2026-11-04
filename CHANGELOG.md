@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* Replace the CRAM conversion's `samtools bam2fq` call with the nf-core `samtools/collatefastq` module; use its `other` FASTQ output for single-end samples and its paired R1/R2 outputs for paired-end samples.
+* The `cram_to_fastq` subworkflow has been updated and moved to `subworkflows/local/cram_to_fastq`.
 * Samplesheet can now be supplied as TSV as well as CSV
 * Samplesheet checker now errors if rows for the same sample have inconsistent metadata
 
