@@ -1,9 +1,9 @@
 nextflow_workflow {
-    name "Test Workflow CRAM_TO_FASTQ"
+    name "Test Workflow CRAM_CONVERT_TO_FASTQ"
     script "../main.nf"
-    workflow "CRAM_TO_FASTQ"
+    workflow "CRAM_CONVERT_TO_FASTQ"
     tag "subworkflows"
-    tag "subworkflows/cram_to_fastq"
+    tag "subworkflows/cram_convert_to_fastq"
 
     test("single-end and paired-end CRAMs emit one expected read set per sample") {
         when {

@@ -1,4 +1,4 @@
-name: validate_fastq
+name: validatefastq
 description: Validate that expected single-end or paired-end FASTQ outputs contain reads.
 keywords:
   - fastq
@@ -12,15 +12,18 @@ tools:
 input:
   - meta:
       type: map
-      description: Sample metadata map
+      description: |
+        Groovy Map containing sample information.
+        Required fields:
+          id: Unique sample identifier used in validation error messages
+          single_end: Boolean indicating whether the sample is single-end or paired-end
   - reads:
       type: file
-      description: Pair of gzipped FASTQ files for paired-end validation
+      description: One FASTQ file for single-end data or two FASTQ files for paired-end data
       pattern: "*.fq.gz"
-  - fastq:
-      type: file
-      description: Gzipped FASTQ file for single-end validation
-      pattern: "*.fq.gz"
+  - single_end:
+      type: boolean
+      description: Whether the sample contains single-end reads
 
 output:
   - reads:

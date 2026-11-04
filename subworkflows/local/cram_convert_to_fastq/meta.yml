@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
-name: cram_to_fastq
+name: cram_convert_to_fastq
 description: Convert single-end or paired-end CRAM files to FASTQ files.
 keywords:
   - cram
@@ -8,7 +8,7 @@ keywords:
   - fastq
 components:
   - samtools/collatefastq
-  - validate_fastq
+  - validatefastq
 input:
   - crams:
       description: |

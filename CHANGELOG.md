@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-* The `cram_to_fastq` subworkflow has been updated and moved to `subworkflows/local/cram_to_fastq`.
+* Added the `cram_convert_to_fastq` subworkflow, using the nf-core `samtools/collatefastq` module and the local `validatefastq` module.
 * Samplesheet can now be supplied as TSV as well as CSV
 * Samplesheet checker now errors if rows for the same sample have inconsistent metadata
 
