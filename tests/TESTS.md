@@ -39,7 +39,6 @@ tests/
 ├── ref-checksums
 ├── sample-data
 ├── sample-data-checksums
-├── unrestricted-test-data
 ├── test1.main.nf.test
 ├── test10.main.nf.test
 ├── test11.main.nf.test
@@ -58,9 +57,8 @@ tests/
 └── test9.main.nf.test
 ```
 
-Small synthetic fixtures that are safe to keep in QUANTS are stored separately in `tests/unrestricted-test-data/`. Keep this directory separate from `tests/sample-data/`, which is populated from `quants-data` and overwritten when following the setup instructions above.
 
-To confirm that you've retrieved the correct data, and named it appropriately if necessary, run `diff -q <(md5sum tests/sample-data/*) tests/sample-data-checksums` and `diff -q <(md5sum tests/ref/*) tests/ref-checksums`. If the commands return nothing (exit code 0), the data is as expected. Note that if you do not run this command from the top level directory of the repo, it will fail, as md5sum will output relative paths along with checksums.
+To confirm that you've retrieved the expected `quants-data` files, run `md5sum --check tests/sample-data-checksums` and `md5sum --check tests/ref-checksums` from the top level directory of the repo.
 
 ## End-to-end test parameters
 

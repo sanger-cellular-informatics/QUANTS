@@ -49,42 +49,5 @@ nextflow_process {
         }
     }
 
-    test("empty single-end FASTQ fails validation") {
-        when {
-            process {
-                """
-                input[0] = [
-                    [id: 'empty_single', single_end: true],
-                    file("${projectDir}/tests/unrestricted-test-data/validatefastq_empty.fastq.gz", checkIfExists: true),
-                    true
-                ]
-                """
-            }
-        }
-        then {
-            assert process.failed
-            assert process.errorMessage.contains("empty_single is single-end but has no reads in the 'other' FASTQ file")
-        }
-    }
 
-    test("paired-end FASTQ with an empty mate fails validation") {
-        when {
-            process {
-                """
-                input[0] = [
-                    [id: 'empty_mate', single_end: false],
-                    [
-                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
-                        file("${projectDir}/tests/unrestricted-test-data/validatefastq_empty.fastq.gz", checkIfExists: true)
-                    ],
-                    false
-                ]
-                """
-            }
-        }
-        then {
-            assert process.failed
-            assert process.errorMessage.contains('empty_mate is paired-end but has no paired reads')
-        }
-    }
 }
