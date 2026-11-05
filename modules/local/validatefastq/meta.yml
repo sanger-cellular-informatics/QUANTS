@@ -16,7 +16,7 @@ input:
         Groovy Map containing sample information.
         Required fields:
           id: Unique sample identifier used in validation error messages
-          single_end: Boolean indicating whether the sample is single-end or paired-end
+        Additional metadata fields are preserved by the module.
   - reads:
       type: file
       description: One FASTQ file for single-end data or two FASTQ files for paired-end data
