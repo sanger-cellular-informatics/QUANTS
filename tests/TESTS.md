@@ -58,7 +58,7 @@ tests/
 ```
 
 
-To confirm that you've retrieved the expected `quants-data` files, run `md5sum --check tests/sample-data-checksums` and `md5sum --check tests/ref-checksums` from the top level directory of the repo.
+To confirm that you've retrieved the correct data, and named it appropriately if necessary, run `diff -q <(md5sum tests/sample-data/*) tests/sample-data-checksums` and `diff -q <(md5sum tests/ref/*) tests/ref-checksums`. If the commands return nothing (exit code 0), the data is as expected. Note that if you do not run this command from the top level directory of the repo, it will fail, as `md5sum` will output relative paths along with checksums.
 
 ## End-to-end test parameters
 
