@@ -23,7 +23,9 @@ Each test starts from a samplesheet containing sample metadata and paths to the 
 
 Resolved samplesheets are stored under each test's `launchDir/manifest-resolver` directory so the container runtime can access them. The nf-test `cleanup` block removes each resolved file after the test, while any artefacts left by dry-run or interrupted runs can be removed with `nf-test clean`.
 
-Make sure you download/clone `quants-data` from this repository `https://gitlab.internal.sanger.ac.uk/sci/quants-data` into your chosen directory on your local machine. Before running the end-to-end tests copy the contents `ref/` and `sample-data/` directories from your local `quants-data` repository into `tests/ref` and `tests/sample-data` respectively, overwriting existing contents.
+Make sure you download/clone `quants-data` from this repository `https://gitlab.internal.sanger.ac.uk/sci/quants-data` into your chosen directory on your local machine. Before running the end-to-end tests, copy the contents of its `ref/` and `sample-data/` directories into `tests/ref/` and `tests/sample-data/` respectively. This may overwrite files with the same names.
+
+The CRAM-to-FASTQ conversion and validation tests use the synthetic fixtures `pe_all_r1.sam`, `pe_singleton.sam`, `se_no_other.sam`, and `empty.fastq.gz` from the `sample-data/` directory in `quants-data`. Copy them into `tests/sample-data/` along with the other test data before running these tests.
 
 **Note:** The `quants-data` repository is for internal Sanger use only.
 

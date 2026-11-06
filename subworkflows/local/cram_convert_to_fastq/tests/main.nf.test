@@ -11,20 +11,22 @@ nextflow_workflow {
                 """
                 input[0] = Channel.of(
                     [ [ id: 'single', single_end: true ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.single_end.sorted.bam', checkIfExists: true) ],
-                    [ [ id: 'paired', single_end: false ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true) ]
+                    [ [ id: 'paired', single_end: false ], file(params.modules_testdata_base_path + 'genomics/eukaryotes/saccharomyces_cerevisiae/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true) ],
+                    [ [ id: 'paired_with_singleton', single_end: false ], file("${projectDir}/tests/sample-data/pe_singleton.sam", checkIfExists: true) ]
                 )
                 """
             }
         }
         then {
             assert workflow.success
-            assert workflow.out.reads.size() == 2
+            assert workflow.out.reads.size() == 3
             def outputs = workflow.out.reads.collectEntries { tuple ->
                 def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
                 [(tuple[0].id): files.collect { path(it).getFileName().toString() }.sort()]
             }
             assert outputs.single == ['single_other.fq.gz']
             assert outputs.paired == ['paired_1.fq.gz', 'paired_2.fq.gz']
+            assert outputs.paired_with_singleton == ['paired_with_singleton_1.fq.gz', 'paired_with_singleton_2.fq.gz']
             workflow.out.reads.each { tuple ->
                 def files = tuple[1] instanceof List ? tuple[1] : [tuple[1]]
                 files.each { assert path(it).linesGzip.size() > 0 }
@@ -50,5 +52,36 @@ nextflow_workflow {
         }
     }
 
+    test("paired-end input with no complete pairs fails during conversion validation") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of(
+                    [ [ id: 'all_r1', single_end: false ], file("${projectDir}/tests/sample-data/pe_all_r1.sam", checkIfExists: true) ]
+                )
+                """
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\\n').contains('no paired reads')
+        }
+    }
+
+    test("single-end input with no expected category-zero reads fails during conversion validation") {
+        when {
+            workflow {
+                """
+                input[0] = Channel.of(
+                    [ [ id: 'single_no_other', single_end: true ], file("${projectDir}/tests/sample-data/se_no_other.sam", checkIfExists: true) ]
+                )
+                """
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\\n').contains("no reads in the 'other' FASTQ file")
+        }
+    }
 
 }
