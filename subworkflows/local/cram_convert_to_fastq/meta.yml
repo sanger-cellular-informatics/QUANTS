@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: cram_convert_to_fastq
+description: Convert single-end or paired-end CRAM files to FASTQ files.
+keywords:
+  - cram
+  - collate
+  - samtools
+  - fastq
+components:
+  - samtools/collatefastq
+  - validatefastq
+input:
+  - crams:
+      description: |
+        Structure: [ meta, cram ]
+          meta:
+            Groovy map containing sample information
+            Required fields:
+              id: Unique sample identifier, used to name the output FASTQ files
+              single_end: Boolean indicating whether the sample is single-end (true) or paired-end (false)
+          cram: Input CRAM file to convert to FASTQ, using the read layout indicated by `meta.single_end`.
+output:
+  - reads:
+      description: |
+        Structure: [ meta, fastq_file(s) ]
+        Expected FASTQ output for each sample, preserving input metadata. Single-end
+        samples use category 0 ('other'); paired-end samples use paired R1/R2 files.
+        Conversion fails here if the expected single-end output or either paired-end FASTQ is empty.
+authors:
+  - "@ds39"
+maintainers:
+  - "@ds39"

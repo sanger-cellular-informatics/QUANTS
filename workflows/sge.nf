@@ -190,7 +190,7 @@ params.modules.multiqc.args += params.multiqc_title ? Utils.joinModuleArgs(["--t
 // editorconfig-checker-disable
 include { GET_SOFTWARE_VERSIONS } from '../modules/local/get_software_versions'
 include { INPUT_CHECK } from '../subworkflows/local/input_check'
-include { CRAM_TO_FASTQ } from '../subworkflows/local/cram_to_fastq'
+include { CRAM_CONVERT_TO_FASTQ } from '../subworkflows/local/cram_convert_to_fastq/main'
 include { READ_TRANSFORM } from '../subworkflows/local/read_transform'
 include { READ_MERGING } from '../subworkflows/local/read_merging'
 // TO DO: Both trimming steps use cutadapt - once stable, look at combining / abstraction to avoid duplication here
@@ -248,9 +248,8 @@ workflow SGE {
         //
         // SUBWORKFLOW: Convert CRAM to FASTQ
         //
-        CRAM_TO_FASTQ(INPUT_CHECK.out.seq_data)
-        ch_raw_reads = CRAM_TO_FASTQ.out.reads
-        ch_software_versions = ch_software_versions.mix(CRAM_TO_FASTQ.out.versions)
+        CRAM_CONVERT_TO_FASTQ(INPUT_CHECK.out.seq_data)
+        ch_raw_reads = CRAM_CONVERT_TO_FASTQ.out.reads
     } else {
         ch_raw_reads = INPUT_CHECK.out.seq_data
     }

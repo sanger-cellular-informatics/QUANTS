@@ -10,7 +10,7 @@ Use the `input` parameter to specify its location.
 --input '[path to samplesheet file]'
 ```
 
-The samplesheet has to be a **comma- or tab-separated** file. 
+The samplesheet has to be a **comma- or tab-separated** file.
 If working with FASTQ files, you will need a minimum of three columns with headers of `sample,fastq_1,fastq_2`. If working with CRAM files, you will need a minimum of two columns with headers of `sample,cram_path`. The samplesheet can also contain sample-specific parameters (see example below).
 
 ### Minimum samplesheet example

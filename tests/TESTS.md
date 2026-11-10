@@ -23,7 +23,7 @@ Each test starts from a samplesheet containing sample metadata and paths to the 
 
 Resolved samplesheets are stored under each test's `launchDir/manifest-resolver` directory so the container runtime can access them. The nf-test `cleanup` block removes each resolved file after the test, while any artefacts left by dry-run or interrupted runs can be removed with `nf-test clean`.
 
-Make sure you download/clone `quants-data` from this repository `https://gitlab.internal.sanger.ac.uk/sci/quants-data` into your chosen directory on your local machine. Before running the end-to-end tests copy the contents `ref/` and `sample-data/` directories from your local `quants-data` repository into `tests/ref` and `tests/sample-data` respectively, overwriting existing contents.
+Make sure you download/clone `quants-data` from this repository `https://gitlab.internal.sanger.ac.uk/sci/quants-data` into your chosen directory on your local machine. Before running the end-to-end tests, copy the contents of its `ref/` and `sample-data/` directories into `tests/ref/` and `tests/sample-data/` respectively. This may overwrite files with the same names.
 
 **Note:** The `quants-data` repository is for internal Sanger use only.
 
@@ -57,7 +57,8 @@ tests/
 └── test9.main.nf.test
 ```
 
-To confirm that you've retrieved the correct data, and named it appropriately if necessary, run `diff -q <(md5sum tests/sample-data/*) tests/sample-data-checksums` and `diff -q <(md5sum tests/ref/*) tests/ref-checksums`. If the commands return nothing (exit code 0), the data is as expected. Note that if you do not run this command from the top level directory of the repo, it will fail, as md5sum will output relative paths along with checksums.
+
+To confirm that you've retrieved the correct data, and named it appropriately if necessary, run `diff -q <(md5sum tests/sample-data/*) tests/sample-data-checksums` and `diff -q <(md5sum tests/ref/*) tests/ref-checksums`. If the commands return nothing (exit code 0), the data is as expected. Note that if you do not run this command from the top level directory of the repo, it will fail, as `md5sum` will output relative paths along with checksums.
 
 ## End-to-end test parameters
 

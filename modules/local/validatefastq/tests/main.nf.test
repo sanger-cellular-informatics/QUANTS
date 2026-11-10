@@ -1,0 +1,91 @@
+nextflow_process {
+    name "Test Process VALIDATEFASTQ"
+    script "../main.nf"
+    process "VALIDATEFASTQ"
+
+    tag "modules"
+    tag "modules_local"
+    tag "validatefastq"
+
+    test("single-end FASTQ containing reads passes validation") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'single', single_end: true],
+                    file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                    true
+                ]
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert process.out.reads.size() == 1
+            assert process.out.reads[0][0].id == 'single'
+        }
+    }
+
+    test("paired-end FASTQs containing reads pass validation") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'paired', single_end: false],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_2.fastq.gz', checkIfExists: true)
+                    ],
+                    false
+                ]
+                """
+            }
+        }
+        then {
+            assert process.success
+            assert process.out.reads.size() == 1
+            assert process.out.reads[0][0].id == 'paired'
+            assert process.out.reads[0][1].size() == 2
+        }
+    }
+
+    test("empty single-end FASTQ fails validation") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'empty_single', single_end: true],
+                    file("${projectDir}/tests/sample-data/empty.fastq.gz", checkIfExists: true),
+                    true
+                ]
+                """
+            }
+        }
+        then {
+            assert process.failed
+            assert process.errorMessage.contains("empty_single is single-end but has no reads in the 'other' FASTQ file")
+        }
+    }
+
+    test("paired-end FASTQ with an empty mate fails validation") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [id: 'empty_mate', single_end: false],
+                    [
+                        file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/fastq/test_1.fastq.gz', checkIfExists: true),
+                        file("${projectDir}/tests/sample-data/empty.fastq.gz", checkIfExists: true)
+                    ],
+                    false
+                ]
+                """
+            }
+        }
+        then {
+            assert process.failed
+            assert process.errorMessage.contains('empty_mate is paired-end but has no paired reads')
+        }
+    }
+
+}
