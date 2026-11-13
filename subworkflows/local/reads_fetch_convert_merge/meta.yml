@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "reads_fetch_convert_merge"
+description: |
+  Fetch, convert and merge sequencing reads per sample.
+  Reads with an irods:// prefix are downloaded from iRODS; local reads are used as they are.
+  If the input type is CRAM, files are converted to FASTQ.
+  All FASTQ files for a sample (for example, several lanes) are then grouped by meta.id,
+  sorted by filename and concatenated into one FASTQ per sample (or one per read for paired-end).
+keywords:
+  - fetch
+  - irods
+  - convert
+  - cram
+  - fastq
+  - merge
+components:
+  - irods/iget
+  - cat/fastq
+  - cram_convert_to_fastq
+input:
+  - ch_reads:
+      description: |
+        Structure: [ meta, reads ]
+          meta:
+            Groovy map containing sample information
+            Required fields:
+              id: Unique sample identifier
+              single_end: Boolean indicating whether the sample is single-end (true) or paired-end (false)
+          reads:
+            List containing input reads, local or irods://, in CRAM or FASTQ format
+  - input_type:
+      description: |
+        Structure:  'fastq' | 'cram'
+        String indicating whether reads are in FASTQ or CRAM format
+output:
+  - reads:
+      description: |
+        Structure: [ meta, fastq_files ]
+          meta:
+            Groovy map containing sample information.
+            The original meta data from the first entry for each meta.id is preserved
+          fastq_files:
+            List containing one or two gzipped FASTQ files for
+            single-end and paired-end data, respectively.
+authors:
+  - "@elvirahg"
+maintainers:
+  - "@elvirahg"
