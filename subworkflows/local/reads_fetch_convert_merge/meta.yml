@@ -28,6 +28,7 @@ input:
               single_end: Boolean indicating whether the sample is single-end (true) or paired-end (false)
           reads:
             List containing input reads, local or irods://, in CRAM or FASTQ format
+            For paired-end FASTQ, each entry must be in order [R1, R2]
   - input_type:
       description: |
         Structure:  'fastq' | 'cram'

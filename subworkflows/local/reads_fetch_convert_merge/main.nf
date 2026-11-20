@@ -34,11 +34,11 @@ workflow READS_FETCH_CONVERT_MERGE {
     ch_reads_all = ch_split.local.mix(IRODS_IGET.out.local_files)
 
     // Convert CRAM to FASTQ (if needed)
-    if (input_type == "cram") {
+    if (input_type == 'cram') {
         CRAM_CONVERT_TO_FASTQ(ch_reads_all)
         ch_fastq = CRAM_CONVERT_TO_FASTQ.out.reads
     }
-    else {
+    else if (input_type == 'fastq') {
         ch_fastq = ch_reads_all
     }
 
