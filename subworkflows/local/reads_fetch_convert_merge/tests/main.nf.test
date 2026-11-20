@@ -44,6 +44,37 @@ nextflow_workflow {
         }
     }
 
+    test("fastq - single-end - two lanes are merged in filename order") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                // Lanes supplied out of filename order
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: true ], [ file(data + 'vR1.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: true ], [ file(data + 'uR1.fq.gz', checkIfExists: true) ] ]
+                )
+                input[1] = 'fastq'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 1
+
+            def (meta, reads) = workflow.out.reads[0]
+            assert meta == [ id: 's1', single_end: true ]
+            assert file(reads).name == 's1.merged.fastq.gz'
+
+            def lines = path(reads).linesGzip
+            // uR1 (1034652 lines) + vR1 (1421308 lines)
+            assert lines.size() == 2455960
+            // u lane comes first
+            assert lines[0] == '@M00523:1091:000000000-JRJNF:1:1101:13110:1993 1:N:0:TTCACGTT+GGCTCTGA'
+            assert lines[1034652] == '@M00523:1091:000000000-JRJNF:1:1101:19569:1948 1:N:0:GATCAGCG+GGCTCTGA'
+        }
+    }
+
     test("fastq - multiple samples are kept separate") {
         when {
             workflow {
