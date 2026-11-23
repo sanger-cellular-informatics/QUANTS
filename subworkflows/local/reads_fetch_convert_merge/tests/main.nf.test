@@ -10,6 +10,28 @@ nextflow_workflow {
     tag "irods/iget"
     tag "cat/fastq"
 
+    test("fastq - multiple samples are kept separate") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 's2', single_end: false ], [ file(data + 'vR1.fq.gz', checkIfExists: true), file(data + 'vR2.fq.gz', checkIfExists: true) ] ]
+                )
+                input[1] = 'fastq'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def outputs = workflow.out.reads.collectEntries { meta, reads ->
+                [ (meta.id): reads.collect { path(it).linesGzip.size() } ]
+            }
+            assert outputs == [ s1: [ 1034652, 1034652 ], s2: [ 1421308, 1421308 ] ]
+        }
+    }
+
     test("fastq - paired-end - two lanes are merged in filename order") {
         when {
             workflow {
@@ -75,28 +97,6 @@ nextflow_workflow {
         }
     }
 
-    test("fastq - multiple samples are kept separate") {
-        when {
-            workflow {
-                """
-                def data = "${projectDir}/tests/sample-data/"
-                input[0] = Channel.of(
-                    [ [ id: 'u', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ],
-                    [ [ id: 'v', single_end: false ], [ file(data + 'vR1.fq.gz', checkIfExists: true), file(data + 'vR2.fq.gz', checkIfExists: true) ] ]
-                )
-                input[1] = 'fastq'
-                """
-            }
-        }
-        then {
-            assert workflow.success
-            def outputs = workflow.out.reads.collectEntries { meta, reads ->
-                [ (meta.id): reads.collect { path(it).linesGzip.size() } ]
-            }
-            assert outputs == [ u: [ 1034652, 1034652 ], v: [ 1421308, 1421308 ] ]
-        }
-    }
-
     test("cram - single-end - two lanes are converted and merged") {
         when {
             workflow {
@@ -115,10 +115,39 @@ nextflow_workflow {
             assert workflow.out.reads.size() == 1
 
             def (meta, reads) = workflow.out.reads[0]
-            assert meta.id == 's1'
+            assert meta == [ id: 's1', single_end: true ]
             assert file(reads).name == 's1.merged.fastq.gz'
             // 1.cram (3989876 reads) + 2.cram (2482672 reads), 4 lines per read
             assert path(reads).linesGzip.size() == 25890192
+        }
+    }
+
+    test("cram - paired-end - two lanes are converted and merged") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: false ], [ file(data + 'vPE.cram', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: false ], [ file(data + 'uPE.cram', checkIfExists: true) ] ]
+                )
+                input[1] = 'cram'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 1
+
+            def (meta, reads) = workflow.out.reads[0]
+            assert meta == [ id: 's1', single_end: false ]
+            assert reads.collect { file(it).name } == [ 's1_1.merged.fastq.gz', 's1_2.merged.fastq.gz' ]
+
+            def r1 = path(reads[0]).linesGzip
+            def r2 = path(reads[1]).linesGzip
+            // 5 + 3 pairs, 4 lines per read
+            assert r1.size() == 32
+            assert r2.size() == 32
         }
     }
 
