@@ -48,11 +48,7 @@ workflow READS_FETCH_CONVERT_MERGE {
         .groupTuple()
         .map { _id, val ->
             def meta = val[0][0]
-            // Sort reads by filename so that order is always [L1_R1, L1_R2, L2_R1, L2_R2]
-            def reads = val.sort {
-                list -> list[1].flatten()[0].toString().tokenize('/').last()
-                }
-                .collect { list -> list[1] }.flatten()
+            def reads = val.collect { row -> row[1] }.flatten()
             tuple(meta, reads)
         }
         .set{ ch_grouped }

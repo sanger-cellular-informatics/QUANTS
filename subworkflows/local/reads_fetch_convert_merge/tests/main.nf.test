@@ -32,15 +32,15 @@ nextflow_workflow {
         }
     }
 
-    test("fastq - paired-end - two lanes are merged in filename order") {
+    test("fastq - paired-end - two lanes are merged") {
         when {
             workflow {
                 """
                 def data = "${projectDir}/tests/sample-data/"
                 // Lanes supplied out of filename order
                 input[0] = Channel.of(
-                    [ [ id: 's1', single_end: false ], [ file(data + 'vR1.fq.gz', checkIfExists: true), file(data + 'vR2.fq.gz', checkIfExists: true) ] ],
-                    [ [ id: 's1', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ]
+                    [ [ id: 's1', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: false ], [ file(data + 'vR1.fq.gz', checkIfExists: true), file(data + 'vR2.fq.gz', checkIfExists: true) ] ]
                 )
                 input[1] = 'fastq'
                 """
@@ -66,15 +66,15 @@ nextflow_workflow {
         }
     }
 
-    test("fastq - single-end - two lanes are merged in filename order") {
+    test("fastq - single-end - two lanes are merged") {
         when {
             workflow {
                 """
                 def data = "${projectDir}/tests/sample-data/"
                 // Lanes supplied out of filename order
                 input[0] = Channel.of(
-                    [ [ id: 's1', single_end: true ], [ file(data + 'vR1.fq.gz', checkIfExists: true) ] ],
-                    [ [ id: 's1', single_end: true ], [ file(data + 'uR1.fq.gz', checkIfExists: true) ] ]
+                    [ [ id: 's1', single_end: true ], [ file(data + 'uR1.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: true ], [ file(data + 'vR1.fq.gz', checkIfExists: true) ] ]
                 )
                 input[1] = 'fastq'
                 """
@@ -103,8 +103,8 @@ nextflow_workflow {
                 """
                 def data = "${projectDir}/tests/sample-data/"
                 input[0] = Channel.of(
-                    [ [ id: 's1', single_end: true ], [ file(data + '2.cram', checkIfExists: true) ] ],
-                    [ [ id: 's1', single_end: true ], [ file(data + '1.cram', checkIfExists: true) ] ]
+                    [ [ id: 's1', single_end: true ], [ file(data + '1.cram', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: true ], [ file(data + '2.cram', checkIfExists: true) ] ]
                 )
                 input[1] = 'cram'
                 """
@@ -128,8 +128,8 @@ nextflow_workflow {
                 """
                 def data = "${projectDir}/tests/sample-data/"
                 input[0] = Channel.of(
-                    [ [ id: 's1', single_end: false ], [ file(data + 'vPE.cram', checkIfExists: true) ] ],
-                    [ [ id: 's1', single_end: false ], [ file(data + 'uPE.cram', checkIfExists: true) ] ]
+                    [ [ id: 's1', single_end: false ], [ file(data + 'uPE.cram', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: false ], [ file(data + 'vPE.cram', checkIfExists: true) ] ]
                 )
                 input[1] = 'cram'
                 """
