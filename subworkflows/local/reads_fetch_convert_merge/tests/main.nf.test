@@ -37,7 +37,6 @@ nextflow_workflow {
             workflow {
                 """
                 def data = "${projectDir}/tests/sample-data/"
-                // Lanes supplied out of filename order
                 input[0] = Channel.of(
                     [ [ id: 's1', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ],
                     [ [ id: 's1', single_end: false ], [ file(data + 'vR1.fq.gz', checkIfExists: true), file(data + 'vR2.fq.gz', checkIfExists: true) ] ]
@@ -71,7 +70,6 @@ nextflow_workflow {
             workflow {
                 """
                 def data = "${projectDir}/tests/sample-data/"
-                // Lanes supplied out of filename order
                 input[0] = Channel.of(
                     [ [ id: 's1', single_end: true ], [ file(data + 'uR1.fq.gz', checkIfExists: true) ] ],
                     [ [ id: 's1', single_end: true ], [ file(data + 'vR1.fq.gz', checkIfExists: true) ] ]

@@ -5,7 +5,7 @@ description: |
   Reads with an irods:// prefix are downloaded from iRODS; local reads are used as they are.
   If the input type is CRAM, files are converted to FASTQ.
   All FASTQ files for a sample (for example, several lanes) are then grouped by meta.id,
-  sorted by filename and concatenated into one FASTQ per sample (or one per read for paired-end).
+  and concatenated into one FASTQ per sample (or one per read for paired-end).
 keywords:
   - fetch
   - irods
