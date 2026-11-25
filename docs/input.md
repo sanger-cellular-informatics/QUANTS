@@ -39,7 +39,7 @@ S04_D7_R2,S04_D7_R2_merged.cram
 
 The samplesheet can contain any columns, but the columns with headers as below are recognised by QUANTS and used as described in the table below.
 
-A sample can appear on several rows, but all its columns (excluding `fastq_1`, `fastq_2`, `cram_path`) must be identical across those rows.
+A sample can appear on several rows, but all its columns (excluding `fastq_1`, `fastq_2`, `cram_path`) must be identical across those rows. Note that, once `reads_fetch_convert_merge` is implemented, reads from all rows of the same sample will be concatenated into a single FASTQ (or a R1/R2 pair) before processing. The order in which rows are concatenated is not guaranteed to match the samplesheet and may differ between runs.
 
 > ! While a sample can appear on multiple rows, reads from those rows aren’t being merged yet. As such, runs with samples over multiple rows not supported until the `reads_fetch_convert_merge` subworkflow is wired into QUANTS.
 

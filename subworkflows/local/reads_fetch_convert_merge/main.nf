@@ -43,6 +43,9 @@ workflow READS_FETCH_CONVERT_MERGE {
     }
 
     // Group by sample
+    // Note: entries for the same sample are not sorted, meaning their order follows groupTuple arrival order (e.g.
+    // after iRODS download / CRAM conversion), not samplesheet order. As such, which entry's reads come first in the
+    // merged FASTQ may differ between runs.
     ch_fastq
         .map { meta, fastq -> tuple(meta.id, [meta, fastq]) }
         .groupTuple()
