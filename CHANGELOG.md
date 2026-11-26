@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 * Added the `cram_convert_to_fastq` subworkflow, using the nf-core `samtools/collatefastq` module and the local `validatefastq` module.
+* Added the `reads_fetch_convert_merge` subworkflow, which fetches `irods://` reads with the local `irods/iget` module, converts CRAM to FASTQ with `cram_convert_to_fastq`, and merges each sample's FASTQ files with nf-core `cat/fastq`
 * Samplesheet can now be supplied as TSV as well as CSV
 * Samplesheet checker now errors if rows for the same sample have inconsistent metadata
 

@@ -1,0 +1,200 @@
+nextflow_workflow {
+
+    name "Test Subworkflow READS_FETCH_CONVERT_MERGE"
+    script "../main.nf"
+    workflow "READS_FETCH_CONVERT_MERGE"
+
+    tag "subworkflows"
+    tag "subworkflows/reads_fetch_convert_merge"
+    tag "subworkflows/cram_convert_to_fastq"
+    tag "irods/iget"
+    tag "cat/fastq"
+
+    test("fastq - multiple samples are kept separate") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 's2', single_end: false ], [ file(data + 'vR1.fq.gz', checkIfExists: true), file(data + 'vR2.fq.gz', checkIfExists: true) ] ]
+                )
+                input[1] = 'fastq'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def outputs = workflow.out.reads.collectEntries { meta, reads ->
+                [ (meta.id): reads.collect { path(it).linesGzip.size() } ]
+            }
+            assert outputs == [ s1: [ 1034652, 1034652 ], s2: [ 1421308, 1421308 ] ]
+        }
+    }
+
+    test("fastq - paired-end - two lanes are merged") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: false ], [ file(data + 'vR1.fq.gz', checkIfExists: true), file(data + 'vR2.fq.gz', checkIfExists: true) ] ]
+                )
+                input[1] = 'fastq'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 1
+
+            def (meta, reads) = workflow.out.reads[0]
+            assert meta == [ id: 's1', single_end: false ]
+            assert reads.collect { file(it).name } == [ 's1_1.merged.fastq.gz', 's1_2.merged.fastq.gz' ]
+
+            def r1 = path(reads[0]).linesGzip
+            def r2 = path(reads[1]).linesGzip
+            // uR1 (1034652 lines) + vR1 (1421308 lines)
+            assert r1.size() == 2455960
+            assert r2.size() == 2455960
+            // u lane comes first, and R1/R2 are not swapped
+            assert r1[0] == '@M00523:1091:000000000-JRJNF:1:1101:13110:1993 1:N:0:TTCACGTT+GGCTCTGA'
+            assert r2[0] == '@M00523:1091:000000000-JRJNF:1:1101:13110:1993 2:N:0:TTCACGTT+GGCTCTGA'
+            assert r1[1034652] == '@M00523:1091:000000000-JRJNF:1:1101:19569:1948 1:N:0:GATCAGCG+GGCTCTGA'
+        }
+    }
+
+    test("fastq - single-end - two lanes are merged") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: true ], [ file(data + 'uR1.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: true ], [ file(data + 'vR1.fq.gz', checkIfExists: true) ] ]
+                )
+                input[1] = 'fastq'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 1
+
+            def (meta, reads) = workflow.out.reads[0]
+            assert meta == [ id: 's1', single_end: true ]
+            assert file(reads).name == 's1.merged.fastq.gz'
+
+            def lines = path(reads).linesGzip
+            // uR1 (1034652 lines) + vR1 (1421308 lines)
+            assert lines.size() == 2455960
+            // u lane comes first
+            assert lines[0] == '@M00523:1091:000000000-JRJNF:1:1101:13110:1993 1:N:0:TTCACGTT+GGCTCTGA'
+            assert lines[1034652] == '@M00523:1091:000000000-JRJNF:1:1101:19569:1948 1:N:0:GATCAGCG+GGCTCTGA'
+        }
+    }
+
+    test("cram - single-end - two lanes are converted and merged") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: true ], [ file(data + '1.cram', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: true ], [ file(data + '2.cram', checkIfExists: true) ] ]
+                )
+                input[1] = 'cram'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 1
+
+            def (meta, reads) = workflow.out.reads[0]
+            assert meta == [ id: 's1', single_end: true ]
+            assert file(reads).name == 's1.merged.fastq.gz'
+            // 1.cram (3989876 reads) + 2.cram (2482672 reads), 4 lines per read
+            assert path(reads).linesGzip.size() == 25890192
+        }
+    }
+
+    test("cram - paired-end - two lanes are converted and merged") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 's1', single_end: false ], [ file(data + 'uPE.cram', checkIfExists: true) ] ],
+                    [ [ id: 's1', single_end: false ], [ file(data + 'vPE.cram', checkIfExists: true) ] ]
+                )
+                input[1] = 'cram'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.reads.size() == 1
+
+            def (meta, reads) = workflow.out.reads[0]
+            assert meta == [ id: 's1', single_end: false ]
+            assert reads.collect { file(it).name } == [ 's1_1.merged.fastq.gz', 's1_2.merged.fastq.gz' ]
+
+            def r1 = path(reads[0]).linesGzip
+            def r2 = path(reads[1]).linesGzip
+            // 5 + 3 pairs, 4 lines per read
+            assert r1.size() == 32
+            assert r2.size() == 32
+        }
+    }
+
+    test("stub - irods and local lanes of one sample are fetched and merged") {
+        options "-stub"
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 'mixed_lanes', single_end: false ], [ file(data + 'uR1.fq.gz', checkIfExists: true), file(data + 'uR2.fq.gz', checkIfExists: true) ] ],
+                    [ [ id: 'mixed_lanes', single_end: false ], [ 'irods:///seq/run/vR1.fq.gz', 'irods:///seq/run/vR2.fq.gz' ] ],
+                    [ [ id: 'irods_only', single_end: true ], [ 'irods:///seq/run/sge.fq.gz' ] ]
+                )
+                input[1] = 'fastq'
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            def outputs = workflow.out.reads.collectEntries { meta, reads ->
+                def files = reads instanceof List ? reads : [ reads ]
+                [ (meta.id): files.collect { file(it).name } ]
+            }
+            assert outputs == [
+                mixed_lanes: [ 'mixed_lanes_1.merged.fastq.gz', 'mixed_lanes_2.merged.fastq.gz' ],
+                irods_only : [ 'irods_only.merged.fastq.gz' ]
+            ]
+            // Only the two iRODS entries go through IRODS_IGET; the local lane skips it
+            def iget = workflow.trace.tasks().findAll { it.name.contains('IRODS_IGET') }
+            assert iget.size() == 2
+        }
+    }
+
+    test("a sample mixing irods and local paths in one entry fails") {
+        when {
+            workflow {
+                """
+                def data = "${projectDir}/tests/sample-data/"
+                input[0] = Channel.of(
+                    [ [ id: 'bad', single_end: false ], [ 'irods:///seq/run/uR1.fq.gz', file(data + 'uR2.fq.gz', checkIfExists: true) ] ]
+                )
+                input[1] = 'fastq'
+                """
+            }
+        }
+        then {
+            assert workflow.failed
+            assert workflow.stdout.join('\\n').contains("Sample 'bad': paired reads must be either all iRODS (irods://) or all local!")
+        }
+    }
+}
